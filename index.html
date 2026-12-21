@@ -635,7 +635,24 @@ function playRhythmNow(seq, meter, onNote, onEnd, my, ac){
 }
 
 /* ======================= STAFF DRAWING ======================= */
-const CLEF_PATH = "M529 124Q524 69 464.5 36.0Q405 3 288 3Q228 3 142 14Q127 60 105.5 96.5Q84 133 36 196Q175 157 262 157Q308 157 324 168Q185 184 106.0 240.5Q27 297 27 390Q27 453 64.5 511.5Q102 570 172.5 612.5Q243 655 338 673Q356 722 416.5 752.0Q477 782 566 782Q626 782 672.0 765.5Q718 749 743.5 720.5Q769 692 769 657Q769 607 712.5 577.5Q656 548 523 531V506Q649 498 710.0 446.5Q771 395 771 323Q771 241 709.5 190.5Q648 140 529 124ZM523 637V598Q544 619 556.0 640.5Q568 662 568 677Q568 685 564.0 693.5Q560 702 552 702Q543 702 533.0 685.5Q523 669 523 637ZM332 286V386Q311 362 304 332L258 389Q285 434 332 464V497Q229 459 229 382Q229 341 254.5 318.0Q280 295 332 286ZM570 359Q570 384 559.5 401.5Q549 419 523 429V290Q549 301 559.5 318.0Q570 335 570 359Z";
+// treble clef: drawn as one pen stroke (centerline paths), the curl wraps the G line (2nd line from bottom)
+// clef coordinates: G line at y=120, staff space = 24 (same as sp)
+const CLEF_STROKES = [
+  "M62 4 C70 14 71 30 67 44 L52 170",
+  "M52 170 C50 184 36 190 26 182 C14 172 20 154 36 154 C58 154 66 176 60 190 C56 198 46 202 38 196 C32 197 30 193 31 190",
+  "M67 44 C72 22 96 26 94 46 C92 64 70 80 52 94 C30 110 22 128 34 140 C48 154 76 146 84 128 C92 110 80 92 64 94 C50 96 46 114 56 122 C62 126 68 122 66 116"
+];
+const CLEF_BOX = {left:15.7, right:98.1, top:0, bottom:205.2, gLine:120};
+// Key signatures, treble clef. Steps: 0 = bottom line E4. Sharps in order F#, C#, G#.
+const KEY_SHARPS = {A:[8,5,9], D:[8,5], G:[8]};
+const KEY_SHARP_LETTERS = {A:["F","C","G"], D:["F","C"], G:["F"]};
+function keyForLevel(L){
+  // A- and E-string clues (and the rhythm clues, whose notes sit on A/E-string positions) are A major
+  if(L && L.id===7) return "D";
+  if(L && L.id===8) return "G";
+  return "A";
+}
+function letterOfStep(s){ const order=["E","F","G","A","B","C","D"]; return order[((s%7)+7)%7]; }
 const INK = "#101028", HI = "#c0202a", CIRC = "#d08010", CLEF = "#1c2c80";
 function noteGlyph(x, y, type, color, sp){
   // crisp note head: tilted ellipse with clean outline; open heads for half/whole
@@ -668,6 +685,11 @@ function sharpGlyph(x, y, sp, color){
 function staffSVG(notes, meter, opts){
   opts = opts || {};
   const sp = 24, W = opts.w || 640;
+  const key = opts.key || "A";
+  const keySteps = KEY_SHARPS[key] || [];
+  const keyLetters = KEY_SHARP_LETTERS[key] || [];
+  // note questions use 4/4, like the book; rhythm questions use their own meter
+  const ts = meter || [4,4];
   const minStep = Math.min.apply(null, notes.map(n=>n.step));
   const maxStep = Math.max.apply(null, notes.map(n=>n.step));
   // leave room for ledger-line notes and the highlight circle
@@ -676,18 +698,24 @@ function staffSVG(notes, meter, opts){
   const yS = s => lineY(4) - s*(sp/2);
   let g = '<rect x="-50" y="-200" width="'+(W+100)+'" height="800" fill="#fbf3d8"/>';
   for(let i=0;i<5;i++) g += '<rect x="14" y="'+(lineY(i)-1.5)+'" width="'+(W-28)+'" height="3" fill="'+INK+'"/>';
-  // treble clef (font glyph)
-  // treble clef as an embedded vector outline (no font needed on any device)
-  const cs = 0.172;
-  // font units: glyph spans y 3..782, the inner spiral wraps the G line at about y 392; x starts at 27
-  const clefX = 12 + (meter ? 4 : 0);
-  g += '<g transform="translate('+(clefX - 27*cs)+','+(lineY(3) + 392*cs)+') scale('+cs+',-'+cs+')"><path d="'+CLEF_PATH+'" fill="'+CLEF+'"/></g>';
-  let x0 = 112;
-  if(meter){
-    g += '<text x="'+x0+'" y="'+(lineY(1)+12)+'" font-size="40" text-anchor="middle" font-family="Pixelify Sans, serif" font-weight="700" fill="'+CLEF+'">'+meter[0]+'</text>';
-    g += '<text x="'+x0+'" y="'+(lineY(3)+13)+'" font-size="40" text-anchor="middle" font-family="Pixelify Sans, serif" font-weight="700" fill="'+CLEF+'">'+meter[1]+'</text>';
-    x0 += 44;
-  }
+  // treble clef
+  const clefDX = 16 - CLEF_BOX.left, clefDY = lineY(3) - CLEF_BOX.gLine;
+  g += '<g class="clef" transform="translate('+clefDX+','+clefDY+')" fill="none" stroke="'+CLEF+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">';
+  CLEF_STROKES.forEach(d=>{ g += '<path d="'+d+'"/>'; });
+  g += '</g>';
+  // key signature right after the clef
+  let kx = 16 + (CLEF_BOX.right - CLEF_BOX.left) + 12 + sp*0.55;
+  keySteps.forEach(s=>{
+    g += '<g class="keysig">' + sharpGlyph(kx, yS(s), sp, CLEF) + '</g>';
+    kx += 22;
+  });
+  let x0 = kx - 22 + sp*0.55 + 14;
+  if(!keySteps.length) x0 = 16 + (CLEF_BOX.right - CLEF_BOX.left) + 18;
+  // time signature after the key signature
+  const tx = x0 + 12;
+  g += '<g class="timesig"><text x="'+tx+'" y="'+(lineY(1)+12)+'" font-size="40" text-anchor="middle" font-family="Pixelify Sans, serif" font-weight="700" fill="'+CLEF+'">'+ts[0]+'</text>';
+  g += '<text x="'+tx+'" y="'+(lineY(3)+13)+'" font-size="40" text-anchor="middle" font-family="Pixelify Sans, serif" font-weight="700" fill="'+CLEF+'">'+ts[1]+'</text></g>';
+  x0 = tx + 14 + 12;
   const endX = W - 22;
   const gap = (endX - x0)/notes.length;
   const pos = [];
@@ -700,11 +728,13 @@ function staffSVG(notes, meter, opts){
   });
   notes.forEach((n, idx)=>{
     const {x, y} = pos[idx];
-    if(n.sharp) g += sharpGlyph(x - sp*1.55, y, sp, n.hi ? HI : INK);
+    // a sharp already given by the key signature is not drawn again beside the note
+    const inKey = n.sharp && keyLetters.indexOf(letterOfStep(n.step)) >= 0;
+    if(n.sharp && !inKey) g += sharpGlyph(x - sp*1.55, y, sp, n.hi ? HI : INK);
     if(n.hi) g += '<circle class="hl" data-i="'+idx+'" cx="'+x+'" cy="'+y+'" r="'+(sp*1.2)+'" fill="none" stroke="'+CIRC+'" stroke-width="5"/>';
     g += '<g class="nt" data-i="'+idx+'">' + noteGlyph(x, y, n.type || "quarter", n.hi && !opts.rhythm ? HI : INK, sp) + '</g>';
   });
-  // bar lines for rhythm
+  // bar lines
   if(meter){
     g += '<rect x="'+(W-34)+'" y="'+lineY(0)+'" width="3" height="'+(lineY(4)-lineY(0))+'" fill="'+INK+'"/>';
     g += '<rect x="'+(W-27)+'" y="'+lineY(0)+'" width="8" height="'+(lineY(4)-lineY(0))+'" fill="'+INK+'"/>';
@@ -715,10 +745,17 @@ function staffSVG(notes, meter, opts){
   let vbBot = 240;
   const lowY = yS(minStep) + sp*1.35 + 4;
   if(lowY > vbBot) vbBot = Math.ceil(lowY);
+  // keep the whole clef visible, top hook and bottom curl
+  const clefBot = clefDY + CLEF_BOX.bottom + 2;
+  if(clefBot > vbBot) vbBot = Math.ceil(clefBot);
   let vbT = vbTop;
   const hiY = yS(maxStep) - sp*3.4 - 4; // stem tops
   if(hiY < vbT) vbT = Math.floor(hiY);
-  return '<svg viewBox="0 '+vbT+' '+W+' '+(vbBot - vbT)+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
+  const clefTop = clefDY + CLEF_BOX.top - 2;
+  if(clefTop < vbT) vbT = Math.floor(clefTop);
+  const keyTop = keySteps.length ? yS(Math.max.apply(null,keySteps)) - sp*0.8 : 1e9;
+  if(keyTop < vbT) vbT = Math.floor(keyTop);
+  return '<svg viewBox="0 '+vbT+' '+W+' '+(vbBot - vbT)+'" xmlns="http://www.w3.org/2000/svg" data-key="'+key+'">'+g+'</svg>';
 }
 function valueIcon(type){
   const c = "currentColor";
@@ -912,7 +949,7 @@ function renderQuestion(){
   const paper = $("paper");
   if(q.t==="note" || q.t==="which"){
     const n = noteInfo(q.s, q.f);
-    paper.innerHTML = staffSVG([{step:n.step, sharp:n.sharp, type:"quarter", hi:true}], null, {});
+    paper.innerHTML = staffSVG([{step:n.step, sharp:n.sharp, type:"quarter", hi:true}], null, {key:keyForLevel(L)});
     $("evi-kind").textContent = "MANUSCRIPT EVIDENCE";
     $("evi-tag").innerHTML = L.tag;
     $("btn-hear").innerHTML = "&#9654; HEAR THE NOTE";
@@ -931,7 +968,7 @@ function renderQuestion(){
   } else {
     const ns = q.notes.map((n,i)=>({step:n[1], type:n[0], hi: q.ask==="pair" ? false : i===q.hi}));
     if(q.ask==="pair"){ ns[q.hi].pair = true; ns[q.hi+1].pair = true; }
-    paper.innerHTML = staffSVG(ns, q.meter, {rhythm:true});
+    paper.innerHTML = staffSVG(ns, q.meter, {rhythm:true, key:keyForLevel(L)});
     if(q.ask==="pair"){
       // circle both eighth notes of the pair
       markPair(paper, q.hi);

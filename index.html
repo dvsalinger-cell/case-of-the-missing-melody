@@ -654,32 +654,19 @@ function keyForLevel(L){
 }
 function letterOfStep(s){ const order=["E","F","G","A","B","C","D"]; return order[((s%7)+7)%7]; }
 const INK = "#101028", HI = "#c0202a", CIRC = "#d08010", CLEF = "#1c2c80";
-function noteGlyph(x, y, type, color, sp){
-  // crisp note head: tilted ellipse with clean outline; open heads for half/whole
-  const open = type==="half" || type==="whole";
-  const rx = sp*0.62, ry = sp*0.44;
-  let s = '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" transform="rotate(-20 '+x+' '+y+')" fill="'+(open?'#fbf3d8':color)+'" stroke="'+color+'" stroke-width="'+(open?sp*0.17:1)+'"/>';
-  if(type!=="whole"){
-    const sw = Math.max(2.5, sp*0.13);
-    if(y >= 0){
-      const sx = x + rx*0.92;
-      s += '<rect x="'+(sx-sw/2)+'" y="'+(y-sp*3.3)+'" width="'+sw+'" height="'+(sp*3.3)+'" fill="'+color+'"/>';
-      if(type==="eighth"){
-        s += '<path d="M'+(sx)+' '+(y-sp*3.3)+' q '+(sp*1.3)+' '+(sp*0.7)+' '+(sp*0.9)+' '+(sp*2.1)+' q '+(sp*0.2)+' '+(sp*-1.2)+' '+(sp*-0.55)+' '+(sp*-1.55)+' z" fill="'+color+'"/>';
-      }
-    }
-  }
-  return s;
+/* Engraved music glyphs: outlines from the Bravura music font v1.482, (c) Steinberg Media Technologies GmbH, SIL Open Font License 1.1. The time-signature 4 and the sharp are outlines from the Leland music font v0.80, Copyright (c) 2025 MuseScore BVBA, SIL Open Font License 1.1. Coordinates in staff spaces, y down. */
+const ENGRAVED = {"gClef":"M1.5 -1.7C1.5 -1.7 1.5 -1.7 1.5 -1.7C1.6 -1.8 1.7 -1.9 1.8 -2C2.1 -2.3 2.3 -2.8 2.3 -3.3C2.3 -3.6 2.2 -4 2 -4.2C2 -4.3 1.9 -4.4 1.8 -4.4C1.8 -4.4 1.6 -4.3 1.6 -4.2C1.3 -3.9 1.2 -3.4 1.2 -3C1.2 -2.7 1.2 -2.5 1.2 -2.3C1.2 -2.3 1.2 -2.2 1.2 -2.2C0.9 -2 0.7 -1.7 0.4 -1.5C0.2 -1.1 0 -0.8 0 -0.3C0 0.3 0.5 1 1.5 1C1.5 1 1.7 1 1.7 1C1.8 1 1.8 1 1.8 1C1.8 1.3 1.9 1.6 1.9 1.8C1.9 2.4 1.5 2.5 1.3 2.5C1 2.5 0.9 2.4 0.9 2.4C0.9 2.3 1 2.3 1.1 2.3C1.2 2.3 1.3 2.2 1.3 1.9C1.3 1.7 1.2 1.5 1 1.5C0.7 1.5 0.5 1.7 0.5 2C0.5 2.2 0.7 2.6 1.3 2.6C1.6 2.6 2.1 2.5 2.1 1.8C2.1 1.6 2 1.2 2 1C2 0.9 2 0.9 2 0.9C2.4 0.7 2.7 0.4 2.7 -0C2.7 -0.6 2.3 -1 1.7 -1C1.6 -1 1.6 -1 1.6 -1.1ZM1.9 -3.8C2 -3.8 2.1 -3.7 2.1 -3.4C2.1 -3.2 2 -2.9 1.7 -2.6C1.6 -2.5 1.5 -2.4 1.4 -2.4C1.4 -2.3 1.4 -2.3 1.4 -2.4C1.4 -2.5 1.3 -2.6 1.3 -2.8C1.3 -3.4 1.6 -3.8 1.9 -3.8ZM1.4 -1C1.5 -1 1.5 -1 1.4 -1C1 -0.8 0.8 -0.5 0.8 -0.2C0.8 0.2 1 0.4 1.3 0.5C1.3 0.5 1.3 0.6 1.4 0.6C1.4 0.6 1.4 0.5 1.4 0.5C1.4 0.5 1.4 0.5 1.4 0.5C1.2 0.4 1.1 0.2 1.1 0C1.1 -0.2 1.2 -0.4 1.5 -0.4C1.5 -0.5 1.5 -0.4 1.6 -0.4L1.8 0.8C1.8 0.8 1.8 0.8 1.7 0.8C1.6 0.9 1.6 0.9 1.5 0.9C0.8 0.9 0.3 0.5 0.3 -0.1C0.3 -0.3 0.4 -0.6 0.7 -1C0.9 -1.3 1.1 -1.4 1.3 -1.6C1.3 -1.6 1.4 -1.6 1.4 -1.6ZM1.7 -0.4C1.7 -0.5 1.7 -0.5 1.8 -0.5C2.1 -0.4 2.4 -0.2 2.4 0.2C2.4 0.4 2.2 0.6 2 0.8C1.9 0.8 1.9 0.8 1.9 0.7Z","accidentalSharp":"M0.312 -0.296 0.668 -0.368V0.292L0.312 0.368ZM0.932 -0.420C0.956 -0.424 0.976 -0.452 0.976 -0.476V-0.712C0.976 -0.744 0.952 -0.768 0.920 -0.768H0.912L0.780 -0.740V-1.336H0.668V-0.716L0.312 -0.644V-1.208H0.200V-0.620L0.044 -0.588C0.020 -0.584 0.000 -0.556 0.000 -0.532V-0.300C0.000 -0.268 0.024 -0.244 0.056 -0.244H0.068L0.200 -0.272V0.388L0.044 0.420C0.020 0.424 0.000 0.452 0.000 0.476V0.708C0.000 0.740 0.024 0.764 0.056 0.764H0.068L0.200 0.736V1.332H0.312V0.712L0.668 0.640V1.204H0.780V0.616L0.932 0.588C0.956 0.584 0.976 0.556 0.976 0.532V0.296C0.976 0.264 0.952 0.240 0.920 0.240H0.912L0.780 0.268V-0.392Z","noteheadBlack":"M0.4 0.5C0.7 0.5 1.2 0.2 1.2 -0.2C1.2 -0.4 1 -0.5 0.8 -0.5C0.4 -0.5 0 -0.2 0 0.2C0 0.4 0.2 0.5 0.4 0.5Z","noteheadHalf":"M0.4 0.5C1 0.5 1.2 -0 1.2 -0.2C1.2 -0.4 1 -0.5 0.8 -0.5C0.2 -0.5 0 -0 0 0.2C0 0.4 0.2 0.5 0.4 0.5ZM0.7 0.2C0.5 0.3 0.4 0.3 0.3 0.3C0.2 0.3 0.2 0.3 0.1 0.3C0.1 0.2 0.1 0.2 0.1 0.2C0.1 0.1 0.2 -0 0.5 -0.2C0.7 -0.3 0.8 -0.3 0.9 -0.3C1 -0.3 1 -0.3 1 -0.3C1 -0.2 1.1 -0.2 1.1 -0.2C1.1 -0.1 1 0 0.7 0.2Z","noteheadWhole":"M0.9 -0.5C0.3 -0.5 0 -0.3 0 -0C0 0.3 0.2 0.5 0.8 0.5C1.5 0.5 1.7 0.3 1.7 -0C1.7 -0.3 1.2 -0.5 0.9 -0.5ZM0.4 -0.3C0.5 -0.4 0.6 -0.4 0.8 -0.4C1 -0.4 1.3 -0.1 1.3 0.1C1.3 0.2 1.3 0.2 1.2 0.2C1.2 0.3 1.2 0.4 1.1 0.4C1 0.4 1 0.4 0.9 0.4C0.9 0.4 0.9 0.4 0.8 0.4C0.8 0.4 0.7 0.3 0.7 0.3C0.6 0.3 0.6 0.2 0.6 0.2C0.5 0.1 0.4 -0 0.4 -0.2C0.4 -0.2 0.4 -0.2 0.4 -0.3Z","flag8thUp":"M1 3.2C1 3.2 1.1 2.8 1.1 2.5C1.1 2 0.8 1.5 0.6 1.1C0.4 0.8 0.2 0.4 0.2 0.1C0.1 -0 0.1 -0 0.1 -0C0 -0 0 -0 0 0V1C0.3 1 0.6 1.6 0.8 1.9C0.8 2 0.9 2.3 0.9 2.5C0.9 2.7 0.9 2.9 0.8 3.1C0.8 3.1 0.8 3.1 0.8 3.1C0.8 3.2 0.8 3.2 0.8 3.2C0.8 3.2 0.9 3.2 0.9 3.2C0.9 3.2 0.9 3.2 1 3.2Z","timeSig0":"M1.8 0C1.8 -0.6 1.4 -1 0.9 -1C0.5 -1 0.1 -0.6 0.1 0C0.1 0.6 0.5 1 0.9 1C1.4 1 1.8 0.6 1.8 0ZM0.9 -0.9C1.1 -0.9 1.2 -0.5 1.2 -0C1.2 0.4 1.1 0.8 0.9 0.8C0.8 0.8 0.6 0.4 0.6 -0C0.6 -0.5 0.8 -0.9 0.9 -0.9Z","timeSig1":"M0.1 -0.1C0.1 -0.1 0.1 -0 0.1 0C0.1 0 0.1 0 0.1 0.1C0.1 0.1 0.2 0.1 0.2 0.1C0.2 0.1 0.2 0 0.2 0C0.2 0 0.4 -0.2 0.4 -0.3C0.4 -0.4 0.5 -0.4 0.5 -0.4C0.5 -0.4 0.5 -0.3 0.5 -0.3V0.7C0.5 0.8 0.4 0.9 0.3 0.9C0.3 0.9 0.3 0.9 0.3 0.9C0.3 1 0.3 1 0.3 1H1.2C1.3 1 1.3 0.9 1.3 0.9C1.3 0.9 1.3 0.9 1.2 0.9C1.1 0.9 1.1 0.8 1.1 0.7V-0.9C1.1 -1 1 -1 1 -1C0.9 -1 0.8 -1 0.8 -1C0.7 -1 0.6 -1 0.6 -1C0.6 -1 0.6 -1 0.6 -1C0.5 -1 0.5 -1 0.5 -0.9Z","timeSig2":"M1.7 0.4C1.7 0.3 1.7 0.3 1.6 0.3C1.6 0.3 1.6 0.3 1.6 0.3C1.6 0.4 1.6 0.4 1.6 0.4C1.5 0.5 1.5 0.5 1.4 0.5C1.4 0.5 1.4 0.5 1.4 0.5C1.3 0.5 1.3 0.5 1.2 0.5C1.2 0.4 1 0.4 0.8 0.4C0.8 0.4 0.7 0.4 0.7 0.4C0.7 0.3 1.1 0.1 1.2 0.1C1.2 0.1 1.4 0.1 1.5 -0C1.6 -0.1 1.7 -0.2 1.7 -0.4C1.7 -0.6 1.6 -0.7 1.5 -0.8C1.3 -1 1 -1 0.9 -1C0.8 -1 0.7 -1 0.6 -1C0.4 -1 0.3 -0.9 0.2 -0.8C0.1 -0.7 0.1 -0.6 0.1 -0.5C0.1 -0.4 0.1 -0.4 0.1 -0.3C0.2 -0.2 0.3 -0.1 0.4 -0.1C0.7 -0.1 0.7 -0.3 0.7 -0.4C0.7 -0.7 0.4 -0.7 0.4 -0.8C0.5 -0.8 0.5 -0.9 0.8 -0.9C1.1 -0.9 1.1 -0.6 1.1 -0.5C1.1 -0.4 1.1 -0.2 1 -0.1C0.8 0.1 0.7 0.2 0.5 0.3C0.3 0.4 0.2 0.6 0.1 0.9C0.1 0.9 0.1 0.9 0.1 0.9C0.1 0.9 0.1 1 0.2 1C0.2 1 0.2 1 0.2 1C0.3 1 0.3 0.8 0.6 0.8C0.7 0.8 0.8 1 1.1 1C1.3 1 1.6 1 1.7 0.4Z","timeSig3":"M0.9 -1C0.8 -1 0.8 -1 0.8 -1C0.4 -1 0.1 -0.8 0.1 -0.6C0.1 -0.4 0.2 -0.2 0.4 -0.2H0.4C0.6 -0.2 0.7 -0.4 0.7 -0.5V-0.5C0.7 -0.7 0.6 -0.7 0.6 -0.7C0.6 -0.7 0.5 -0.7 0.5 -0.7V-0.8C0.5 -0.8 0.6 -0.9 0.7 -0.9C1 -0.9 1 -0.6 1 -0.6V-0.5C1 -0.2 0.8 -0.1 0.6 -0.1C0.5 -0.1 0.5 -0.1 0.5 -0C0.5 0 0.5 0 0.6 0C1 0 1.1 0.3 1.1 0.4C1.1 0.8 0.8 0.9 0.7 0.9C0.7 0.9 0.7 0.8 0.7 0.8C0.7 0.8 0.6 0.8 0.6 0.8V0.8C0.6 0.7 0.7 0.6 0.7 0.5C0.7 0.5 0.7 0.4 0.7 0.4C0.6 0.3 0.5 0.2 0.4 0.2C0.4 0.2 0.4 0.2 0.4 0.2C0.3 0.2 0.2 0.3 0.2 0.3C0.1 0.4 0.1 0.5 0.1 0.6C0.1 0.9 0.4 1 0.8 1H0.8C1.2 1 1.6 0.8 1.6 0.4V0.4C1.6 0.4 1.6 0.3 1.6 0.3C1.6 0.2 1.5 0.2 1.5 0.1C1.5 0.1 1.4 0.1 1.4 0.1L1.3 0L1.2 -0C1.2 -0 1.1 -0 1.1 -0C1.1 -0.1 1.1 -0.1 1.1 -0.1C1.1 -0.1 1.1 -0.1 1.2 -0.1C1.2 -0.1 1.2 -0.1 1.3 -0.1C1.3 -0.2 1.4 -0.2 1.4 -0.2C1.5 -0.3 1.5 -0.4 1.5 -0.5C1.5 -0.9 1 -1 0.9 -1Z","timeSig4":"M0.832 0.508V0.804H0.500C0.472 0.804 0.444 0.828 0.444 0.860V0.936C0.444 0.968 0.472 0.992 0.500 0.992H1.712C1.744 0.992 1.768 0.968 1.768 0.936V0.860C1.768 0.828 1.744 0.804 1.712 0.804H1.352V0.508H1.712C1.744 0.508 1.768 0.480 1.768 0.448V0.372C1.768 0.344 1.744 0.316 1.712 0.316H1.352V-0.320C1.352 -0.344 1.340 -0.364 1.324 -0.372L1.276 -0.396C1.268 -0.400 1.264 -0.400 1.256 -0.400C1.240 -0.400 1.224 -0.400 1.212 -0.388L0.848 -0.056C0.836 -0.044 0.832 -0.028 0.832 -0.012V0.316H0.368C0.368 0.316 0.816 -0.164 1.288 -0.796C1.304 -0.816 1.308 -0.836 1.308 -0.852C1.308 -0.872 1.300 -0.888 1.296 -0.892L1.208 -0.980C1.196 -0.988 1.184 -0.996 1.168 -0.996C1.144 -0.996 0.604 -0.996 0.572 -0.996C0.544 -0.996 0.524 -0.972 0.520 -0.948C0.520 -0.948 0.500 -0.652 0.396 -0.328C0.292 -0.004 0.172 0.196 0.068 0.344C0.068 0.344 0.056 0.364 0.056 0.388C0.056 0.396 0.056 0.404 0.060 0.412C0.072 0.440 0.100 0.484 0.100 0.484C0.100 0.484 0.108 0.508 0.144 0.508Z","timeSig5":"M0.3 -0.2C0.3 -0.2 0.3 -0.5 0.3 -0.5C0.3 -0.5 0.3 -0.5 0.4 -0.5H0.4C0.4 -0.5 0.6 -0.5 0.8 -0.5C1.3 -0.5 1.4 -0.8 1.4 -0.9C1.4 -0.9 1.4 -1 1.3 -1C1.3 -1 0.9 -0.9 0.8 -0.9C0.7 -0.9 0.3 -1 0.3 -1C0.2 -1 0.2 -0.9 0.2 -0.9L0.1 -0V-0C0.1 0 0.2 0 0.2 0C0.3 0 0.3 0 0.3 -0C0.3 -0.1 0.4 -0.2 0.6 -0.2C0.7 -0.2 1 -0.1 1 0.3C1 0.8 0.8 0.8 0.7 0.8C0.6 0.8 0.6 0.8 0.6 0.8C0.5 0.8 0.5 0.8 0.5 0.8C0.5 0.7 0.5 0.7 0.6 0.7C0.7 0.7 0.7 0.6 0.7 0.5C0.7 0.3 0.6 0.1 0.4 0.1C0.2 0.1 0.1 0.3 0.1 0.4C0.1 0.5 0.1 0.5 0.1 0.5C0.1 0.8 0.3 1 0.8 1C1.3 1 1.5 0.7 1.5 0.3C1.5 -0 1.2 -0.3 0.9 -0.3C0.6 -0.3 0.5 -0.3 0.3 -0.2C0.3 -0.2 0.3 -0.2 0.3 -0.2C0.3 -0.2 0.3 -0.2 0.3 -0.2Z","timeSig6":"M1 -0.4C1.1 -0.4 1.2 -0.3 1.2 -0.3C1.3 -0.3 1.3 -0.3 1.3 -0.3C1.4 -0.4 1.5 -0.5 1.5 -0.6C1.5 -0.7 1.5 -0.7 1.5 -0.7C1.5 -0.8 1.4 -0.9 1.3 -1C1.2 -1 1.1 -1 1 -1C0.7 -1 0.4 -0.9 0.2 -0.6C0.1 -0.4 0.1 -0.2 0.1 -0V0C0.1 0.2 0.1 0.4 0.2 0.6C0.3 0.7 0.4 0.9 0.6 0.9C0.7 1 0.8 1 0.9 1C1.1 1 1.3 1 1.4 0.9C1.6 0.7 1.7 0.6 1.7 0.4C1.7 0.2 1.5 0 1.4 -0.1C1.3 -0.2 1.2 -0.2 1.1 -0.2C0.9 -0.2 0.8 -0.2 0.7 -0.1C0.7 -0.1 0.7 -0.1 0.7 -0.1C0.6 -0.1 0.6 -0.1 0.6 -0.1C0.6 -0.9 0.9 -0.9 1 -0.9C1 -0.9 1.1 -0.9 1.1 -0.8C1.1 -0.8 1 -0.7 1 -0.7C1 -0.7 1 -0.6 1 -0.6C1 -0.5 1 -0.5 1 -0.4C1 -0.4 1 -0.4 1 -0.4ZM0.9 -0C1 -0 1.1 0.2 1.1 0.4C1.1 0.7 1 0.9 0.9 0.9C0.8 0.9 0.7 0.7 0.7 0.4C0.7 0.2 0.8 -0 0.9 -0Z","timeSig7":"M1.7 -0.8C1.7 -0.9 1.7 -1 1.6 -1C1.6 -1 1.5 -1 1.5 -0.9C1.5 -0.9 1.4 -0.7 1.3 -0.7C1.2 -0.7 1.1 -1 0.7 -1C0.5 -1 0.4 -0.9 0.4 -0.9C0.3 -0.8 0.3 -0.8 0.3 -0.8C0.2 -0.8 0.2 -0.8 0.2 -0.9C0.2 -0.9 0.1 -0.9 0.1 -0.9C0.1 -0.9 0.1 -0.9 0.1 -0.9V-0.2C0.1 -0.2 0.1 -0.1 0.1 -0.1C0.2 -0.1 0.2 -0.2 0.2 -0.2C0.2 -0.3 0.3 -0.5 0.5 -0.5C0.6 -0.5 0.8 -0.2 1 -0.2C1.2 -0.2 1.2 -0.3 1.2 -0.3C1.3 -0.3 1.3 -0.3 1.3 -0.3C1.3 -0.3 1.3 -0.3 1.3 -0.3C1.3 -0.2 1 0 0.8 0.3C0.6 0.5 0.5 0.7 0.5 0.9C0.5 1 0.5 1 0.6 1C0.6 1 0.7 1 0.8 1C0.9 1 1.1 1 1.1 1C1.2 1 1.2 1 1.2 0.9C1.2 0.2 1.7 -0.4 1.7 -0.8Z","timeSig8":"M1.3 -0.1C1.5 -0.2 1.6 -0.4 1.6 -0.6C1.6 -1 1 -1 0.9 -1C0.4 -1 0.1 -0.8 0.1 -0.5C0.1 -0.2 0.3 -0.1 0.4 0C0.2 0.1 0.1 0.3 0.1 0.5C0.1 0.9 0.4 1 0.8 1C1.2 1 1.7 0.9 1.7 0.3C1.7 0.1 1.5 -0 1.3 -0.1ZM1.1 -0.2C0.8 -0.3 0.5 -0.4 0.5 -0.7C0.5 -0.8 0.7 -0.9 0.9 -0.9C1 -0.9 1.3 -0.9 1.3 -0.6C1.3 -0.4 1.3 -0.3 1.1 -0.2ZM0.8 0.9C0.6 0.9 0.3 0.8 0.3 0.5C0.3 0.3 0.4 0.2 0.6 0.1C0.9 0.3 1.2 0.3 1.2 0.6C1.2 0.8 1.1 0.9 0.8 0.9Z","timeSig9":"M0.7 0.4C0.6 0.3 0.6 0.3 0.5 0.3C0.5 0.3 0.4 0.3 0.4 0.3C0.3 0.4 0.2 0.5 0.2 0.6C0.2 0.6 0.2 0.7 0.2 0.7C0.2 0.8 0.3 0.9 0.5 0.9C0.5 1 0.7 1 0.8 1C1.1 1 1.4 0.8 1.5 0.6C1.6 0.4 1.7 0.2 1.7 0V-0C1.7 -0.2 1.6 -0.4 1.5 -0.6C1.4 -0.7 1.3 -0.9 1.2 -0.9C1.1 -1 0.9 -1 0.8 -1C0.7 -1 0.5 -1 0.3 -0.9C0.2 -0.7 0.1 -0.6 0.1 -0.4C0.1 -0.2 0.2 -0 0.3 0.1C0.4 0.1 0.6 0.2 0.7 0.2C0.8 0.2 0.9 0.1 1 0.1C1.1 0 1.1 0 1.1 0C1.1 0 1.1 0.1 1.1 0.1C1.1 0.9 0.9 0.9 0.8 0.9C0.7 0.9 0.6 0.9 0.6 0.8C0.6 0.8 0.7 0.7 0.7 0.7C0.8 0.7 0.8 0.6 0.8 0.6C0.8 0.5 0.8 0.5 0.7 0.4C0.7 0.4 0.7 0.4 0.7 0.4ZM0.8 0C0.7 0 0.6 -0.2 0.6 -0.4C0.6 -0.7 0.7 -0.9 0.8 -0.9C1 -0.9 1.1 -0.7 1.1 -0.4C1.1 -0.2 1 0 0.8 0Z","timeSigCommon":"M0.9 -1C0.8 -1 0.7 -1 0.6 -0.9C0.2 -0.8 0 -0.3 0 0C0 0.1 0 0.1 0 0.1C0 0.4 0.1 0.6 0.3 0.7C0.4 0.9 0.7 1 0.9 1C1.6 1 1.7 0.4 1.7 0.2C1.7 0.2 1.7 0.2 1.6 0.2C1.6 0.2 1.6 0.2 1.6 0.2C1.6 0.7 1.1 0.9 1 0.9C0.7 0.9 0.5 0.5 0.5 -0.1C0.5 -0.8 0.8 -0.9 1 -0.9C1.2 -0.9 1.3 -0.8 1.3 -0.8C1.3 -0.7 1.3 -0.7 1.3 -0.7C1.1 -0.7 1 -0.5 1 -0.4C1 -0.2 1.2 -0.1 1.3 -0.1C1.3 -0.1 1.6 -0.1 1.6 -0.4C1.6 -1 1 -1 0.9 -1Z","timeSigCutCommon":"M1.6 0.2C1.6 0.2 1.6 0.2 1.6 0.2C1.6 0.7 1.1 0.9 1 0.9C0.9 0.9 0.9 0.9 0.9 0.8C0.9 0.8 0.8 0.8 0.8 0.8V-0.8C0.8 -0.8 0.9 -0.9 0.9 -0.9C1 -0.9 1 -0.9 1 -0.9C1.2 -0.9 1.3 -0.8 1.3 -0.8C1.3 -0.7 1.3 -0.7 1.2 -0.7C1.1 -0.7 1 -0.5 1 -0.4C1 -0.2 1.2 -0.1 1.3 -0.1C1.3 -0.1 1.6 -0.1 1.6 -0.4C1.6 -0.9 1 -1 0.9 -1C0.9 -1 0.9 -1 0.9 -1C0.9 -1 0.8 -1.1 0.8 -1.1V-1.4C0.8 -1.4 0.8 -1.4 0.8 -1.4C0.7 -1.4 0.7 -1.4 0.7 -1.4V-1C0.7 -1 0.7 -1 0.7 -1L0.5 -0.9C0.2 -0.8 0 -0.3 0 0C0 0.1 0 0.1 0 0.2C0 0.4 0.1 0.6 0.3 0.7C0.4 0.8 0.5 0.9 0.6 1C0.7 1 0.7 1 0.7 1.1V1.4C0.7 1.4 0.7 1.4 0.8 1.4C0.8 1.4 0.8 1.4 0.8 1.4V1.1C0.8 1 0.9 1 0.9 1C1.6 1 1.7 0.4 1.7 0.2C1.7 0.2 1.6 0.2 1.6 0.2ZM0.7 0.7C0.7 0.7 0.7 0.7 0.7 0.7C0.7 0.7 0.7 0.7 0.7 0.7C0.5 0.5 0.5 0.3 0.5 -0.1C0.5 -0.4 0.6 -0.6 0.6 -0.7C0.6 -0.7 0.7 -0.7 0.7 -0.7C0.7 -0.7 0.7 -0.7 0.7 -0.7Z","flag8thDown":"M1 -3C1 -2.9 1 -2.7 1 -2.5C1 -2.3 0.9 -1.9 0.9 -1.8C0.7 -1.4 0.5 -1.1 0 -0.9V-0C0 0 0 0.1 0.1 0.1C0.1 0.1 0.2 0 0.2 -0C0.2 -0.4 0.5 -0.8 0.7 -1.1C1 -1.5 1.2 -1.9 1.2 -2.4C1.2 -2.8 1.1 -3 1.1 -3.2C1.1 -3.2 1.1 -3.2 1 -3.2C1 -3.2 0.9 -3.2 0.9 -3.1C0.9 -3.1 1 -3.1 1 -3Z"};
+
+// ---------- engraved notation (Bravura outlines, units = staff spaces, y down) ----------
+const ENG_STEM_T = 0.12, ENG_STEM_LEN = 3.5, ENG_BEAM_T = 0.5;
+const ENG_HEAD_W = {whole:1.688, half:1.18, quarter:1.18, eighth:1.18};
+function engGlyph(name, x, y, sp, color){
+  return '<path class="eg eg-'+name+'" d="'+ENGRAVED[name]+'" transform="translate('+r2(x)+' '+r2(y)+') scale('+sp+')" fill="'+color+'"/>';
 }
-function sharpGlyph(x, y, sp, color){
-  const w = sp*0.13, h = sp*1.5, gap = sp*0.34;
-  let s = '';
-  s += '<rect x="'+(x-gap/2-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="'+color+'"/>';
-  s += '<rect x="'+(x+gap/2-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="'+color+'"/>';
-  const lw = sp*1.05, lh = sp*0.2;
-  s += '<polygon points="'+(x-lw/2)+','+(y-sp*0.2+lh/2)+' '+(x+lw/2)+','+(y-sp*0.42+lh/2)+' '+(x+lw/2)+','+(y-sp*0.42-lh/2)+' '+(x-lw/2)+','+(y-sp*0.2-lh/2)+'" fill="'+color+'"/>';
-  s += '<polygon points="'+(x-lw/2)+','+(y+sp*0.42+lh/2)+' '+(x+lw/2)+','+(y+sp*0.2+lh/2)+' '+(x+lw/2)+','+(y+sp*0.2-lh/2)+' '+(x-lw/2)+','+(y+sp*0.42-lh/2)+'" fill="'+color+'"/>';
-  return s;
+function r2(v){ return Math.round(v*100)/100; }
+function engSharp(cx, cy, sp, color){
+  // accidentalSharp: origin left, vertically centred; width 0.996
+  return engGlyph("accidentalSharp", cx - 0.498*sp, cy, sp, color);
 }
 // notes: [{step, type, sharp, hi}], returns SVG
 function staffSVG(notes, meter, opts){
@@ -696,77 +683,203 @@ function staffSVG(notes, meter, opts){
   const top = minStep <= -3 ? 58 : 90;
   const lineY = i => top + i*sp;
   const yS = s => lineY(4) - s*(sp/2);
+  const midY = lineY(2);
+  const staffT = 0.13*sp;
   let g = '<rect x="-50" y="-200" width="'+(W+100)+'" height="800" fill="#fbf3d8"/>';
-  for(let i=0;i<5;i++) g += '<rect x="14" y="'+(lineY(i)-1.5)+'" width="'+(W-28)+'" height="3" fill="'+INK+'"/>';
-  // treble clef
-  const clefDX = 16 - CLEF_BOX.left, clefDY = lineY(3) - CLEF_BOX.gLine;
-  g += '<g class="clef" transform="translate('+clefDX+','+clefDY+')" fill="none" stroke="'+CLEF+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">';
-  CLEF_STROKES.forEach(d=>{ g += '<path d="'+d+'"/>'; });
-  g += '</g>';
+  for(let i=0;i<5;i++) g += '<rect class="staffline" x="14" y="'+r2(lineY(i)-staffT/2)+'" width="'+(W-28)+'" height="'+r2(staffT)+'" fill="'+INK+'"/>';
+  // treble clef: origin sits on the G line
+  const clefX = 18, gLineY = lineY(3);
+  g += '<g class="clef">' + engGlyph("gClef", clefX, gLineY, sp, CLEF) + '</g>';
+  const clefRight = clefX + 2.684*sp;
   // key signature right after the clef
-  let kx = 16 + (CLEF_BOX.right - CLEF_BOX.left) + 12 + sp*0.55;
+  let kx = clefRight + 1.0*sp;
+  const sharpW = 0.996*sp;
   keySteps.forEach(s=>{
-    g += '<g class="keysig">' + sharpGlyph(kx, yS(s), sp, CLEF) + '</g>';
-    kx += 22;
+    g += '<g class="keysig">' + engGlyph("accidentalSharp", kx, yS(s), sp, CLEF) + '</g>';
+    kx += sharpW + 0.32*sp;
   });
-  let x0 = kx - 22 + sp*0.55 + 14;
-  if(!keySteps.length) x0 = 16 + (CLEF_BOX.right - CLEF_BOX.left) + 18;
-  // time signature after the key signature
-  const tx = x0 + 12;
-  g += '<g class="timesig"><text x="'+tx+'" y="'+(lineY(1)+12)+'" font-size="40" text-anchor="middle" font-family="Pixelify Sans, serif" font-weight="700" fill="'+CLEF+'">'+ts[0]+'</text>';
-  g += '<text x="'+tx+'" y="'+(lineY(3)+13)+'" font-size="40" text-anchor="middle" font-family="Pixelify Sans, serif" font-weight="700" fill="'+CLEF+'">'+ts[1]+'</text></g>';
-  x0 = tx + 14 + 12;
-  const endX = W - 22;
+  const keyRight = keySteps.length ? kx - 0.32*sp : clefRight;
+  // time signature after the key signature: engraved numerals, each two spaces tall
+  let tx0 = keyRight + 1.0*sp;
+  let tsRight = tx0;
+  {
+    const digits = d => String(d).split("");
+    const top = digits(ts[0]), bot = digits(ts[1]);
+    const widthOf = arr => arr.reduce((a,d)=>a + (d==="1"?1.336:null || 0), 0);
+    const dw = d => ({"0":1.88,"1":1.336,"2":1.784,"3":1.684,"4":1.88,"5":1.612,"6":1.736,"7":1.764,"8":1.744,"9":1.736})[d] || 1.8;
+    const rowW = arr => arr.reduce((a,d)=>a+dw(d),0) + (arr.length-1)*0.16;
+    const wTop = rowW(top), wBot = rowW(bot), wMax = Math.max(wTop, wBot);
+    let t = '<g class="timesig">';
+    const drawRow = (arr, cy, w) => {
+      let x = tx0 + (wMax - w)/2*sp;
+      arr.forEach(d=>{ t += engGlyph("timeSig"+d, x, cy, sp, CLEF); x += (dw(d)+0.16)*sp; });
+    };
+    // centres: top numeral on the 2nd line from top area -> centred between lines 1 and 2; bottom between lines 4 and 5
+    drawRow(top, lineY(1), wTop);
+    drawRow(bot, lineY(3), wBot);
+    g += t + '</g>';
+    tsRight = tx0 + wMax*sp;
+  }
+  const x0 = tsRight + 1.0*sp;
+  // bar lines at the right end
+  const thin = 0.16*sp, thick = 0.5*sp, sep = 0.4*sp;
+  let barLeft;
+  if(meter){
+    const thickX = W - 22 - thick;
+    const thinX = thickX - sep - thin;
+    barLeft = thinX;
+  } else {
+    barLeft = W - 22 - thin;
+  }
+  const endX = barLeft - 0.5*sp;
   const gap = (endX - x0)/notes.length;
   const pos = [];
   notes.forEach((n, idx)=>{
     const x = x0 + gap*idx + gap/2, s = n.step, y = yS(s);
     pos.push({x, y});
-    // ledger lines
-    for(let L=-2; L>=s; L-=2) g += '<rect x="'+(x-sp*1.05)+'" y="'+(yS(L)-1.5)+'" width="'+(sp*2.1)+'" height="3" fill="'+INK+'"/>';
-    for(let L=10; L<=s; L+=2) g += '<rect x="'+(x-sp*1.05)+'" y="'+(yS(L)-1.5)+'" width="'+(sp*2.1)+'" height="3" fill="'+INK+'"/>';
   });
-  notes.forEach((n, idx)=>{
-    const {x, y} = pos[idx];
-    // a sharp already given by the key signature is not drawn again beside the note
+  // note geometry
+  const N = notes.map((n, idx)=>{
+    const type = n.type || "quarter";
+    const hw = ENG_HEAD_W[type]*sp;
+    return {i:idx, n, type, x:pos[idx].x, y:pos[idx].y, step:n.step, hw, left:pos[idx].x - hw/2,
+            color: (n.hi && !opts.rhythm) ? HI : INK, stem: type!=="whole"};
+  });
+  // beam groups: consecutive eighth notes
+  const beams = [];
+  if(opts.rhythm){
+    let i=0;
+    while(i<N.length){
+      if(N[i].type==="eighth"){
+        let j=i; while(j+1<N.length && N[j+1].type==="eighth") j++;
+        if(j>i) beams.push([i,j]);
+        i=j+1;
+      } else i++;
+    }
+  }
+  const beamed = {};
+  beams.forEach(([a,b])=>{ for(let k=a;k<=b;k++) beamed[k]=true; });
+  // stem directions: below the middle line stems up, on/above stems down; a beam follows the note farthest from the middle line
+  N.forEach(o=>{ o.up = o.step < 4; });
+  beams.forEach(([a,b])=>{
+    let far = 0;
+    for(let k=a;k<=b;k++){ const d = N[k].step - 4; if(Math.abs(d) > Math.abs(far)) far = d; }
+    const up = far < 0 ? true : far > 0 ? false : false;
+    for(let k=a;k<=b;k++){ N[k].up = up; N[k].beamed = true; }
+  });
+  // ledger lines
+  N.forEach(o=>{
+    const ext = 0.4*sp;
+    const lx = o.left - ext, lw = o.hw + 2*ext;
+    const lt = 0.16*sp;
+    for(let L=-2; L>=o.step; L-=2) g += '<rect class="ledger" x="'+r2(lx)+'" y="'+r2(yS(L)-lt/2)+'" width="'+r2(lw)+'" height="'+r2(lt)+'" fill="'+INK+'"/>';
+    for(let L=10; L<=o.step; L+=2) g += '<rect class="ledger" x="'+r2(lx)+'" y="'+r2(yS(L)-lt/2)+'" width="'+r2(lw)+'" height="'+r2(lt)+'" fill="'+INK+'"/>';
+  });
+  // stem end positions
+  const st = ENG_STEM_T*sp;
+  N.forEach(o=>{
+    if(!o.stem) return;
+    o.sx = o.up ? o.left + o.hw - st : o.left; // left edge of stem
+    if(o.up){
+      let end = o.y - ENG_STEM_LEN*sp;
+      if(o.y > midY && end > midY) end = midY;
+      o.stemEnd = end;
+    } else {
+      let end = o.y + ENG_STEM_LEN*sp;
+      if(o.y < midY && end < midY) end = midY;
+      o.stemEnd = end;
+    }
+  });
+  // beams: horizontal (groups share a pitch here); if pitches differ, use the outermost stem end
+  const beamShapes = [];
+  beams.forEach(([a,b])=>{
+    const up = N[a].up;
+    let by;
+    if(up){ by = Math.min.apply(null, N.slice(a,b+1).map(o=>o.stemEnd)); }
+    else { by = Math.max.apply(null, N.slice(a,b+1).map(o=>o.stemEnd)); }
+    for(let k=a;k<=b;k++) N[k].stemEnd = by;
+    const x1 = N[a].sx, x2 = N[b].sx + st;
+    const yTop = up ? by : by - ENG_BEAM_T*sp;
+    beamShapes.push({a, b, x1, x2, yTop, h: ENG_BEAM_T*sp});
+  });
+  // accidentals, highlights, notes
+  N.forEach(o=>{
+    const n = o.n;
     const inKey = n.sharp && keyLetters.indexOf(letterOfStep(n.step)) >= 0;
-    if(n.sharp && !inKey) g += sharpGlyph(x - sp*1.55, y, sp, n.hi ? HI : INK);
-    if(n.hi) g += '<circle class="hl" data-i="'+idx+'" cx="'+x+'" cy="'+y+'" r="'+(sp*1.2)+'" fill="none" stroke="'+CIRC+'" stroke-width="5"/>';
-    g += '<g class="nt" data-i="'+idx+'">' + noteGlyph(x, y, n.type || "quarter", n.hi && !opts.rhythm ? HI : INK, sp) + '</g>';
+    if(n.sharp && !inKey) g += engSharp(o.left - 0.35*sp - 0.498*sp, o.y, sp, n.hi ? HI : INK);
+    if(n.hi) g += '<circle class="hl" data-i="'+o.i+'" cx="'+r2(o.x)+'" cy="'+r2(o.y)+'" r="'+(sp*1.2)+'" fill="none" stroke="'+CIRC+'" stroke-width="5"/>';
+  });
+  N.forEach(o=>{
+    const head = o.type==="whole" ? "noteheadWhole" : o.type==="half" ? "noteheadHalf" : "noteheadBlack";
+    let s = '<g class="nt" data-i="'+o.i+'" data-x="'+r2(o.x)+'" data-y="'+r2(o.y)+'" data-stem="'+(o.stem?(o.up?"up":"down"):"none")+'"'+(o.beamed?' data-beamed="1"':'')+'>';
+    s += engGlyph(head, o.left, o.y, sp, o.color);
+    if(o.stem){
+      // stem overlaps the note head slightly so the join is clean
+      const y1 = o.up ? o.stemEnd : o.y - 0.1*sp;
+      const y2 = o.up ? o.y + 0.1*sp : o.stemEnd;
+      s += '<rect class="stem" x="'+r2(o.sx)+'" y="'+r2(y1)+'" width="'+r2(st)+'" height="'+r2(y2-y1)+'" fill="'+o.color+'"/>';
+      if(o.type==="eighth" && !o.beamed){
+        if(o.up) s += engGlyph("flag8thUp", o.sx, o.stemEnd, sp, o.color);
+        else s += engGlyph("flag8thDown", o.sx, o.stemEnd, sp, o.color);
+      }
+    }
+    s += '</g>';
+    g += s;
+  });
+  beamShapes.forEach(bsh=>{
+    g += '<rect class="beam" data-a="'+bsh.a+'" data-b="'+bsh.b+'" x="'+r2(bsh.x1)+'" y="'+r2(bsh.yTop)+'" width="'+r2(bsh.x2-bsh.x1)+'" height="'+r2(bsh.h)+'" fill="'+INK+'"/>';
   });
   // bar lines
   if(meter){
-    g += '<rect x="'+(W-34)+'" y="'+lineY(0)+'" width="3" height="'+(lineY(4)-lineY(0))+'" fill="'+INK+'"/>';
-    g += '<rect x="'+(W-27)+'" y="'+lineY(0)+'" width="8" height="'+(lineY(4)-lineY(0))+'" fill="'+INK+'"/>';
+    const thickX = W - 22 - thick;
+    const thinX = thickX - sep - thin;
+    g += '<rect class="barline" x="'+r2(thinX)+'" y="'+r2(lineY(0)-staffT/2)+'" width="'+r2(thin)+'" height="'+r2(lineY(4)-lineY(0)+staffT)+'" fill="'+INK+'"/>';
+    g += '<rect class="barline final" x="'+r2(thickX)+'" y="'+r2(lineY(0)-staffT/2)+'" width="'+r2(thick)+'" height="'+r2(lineY(4)-lineY(0)+staffT)+'" fill="'+INK+'"/>';
   } else {
-    g += '<rect x="'+(W-19)+'" y="'+lineY(0)+'" width="5" height="'+(lineY(4)-lineY(0))+'" fill="'+INK+'"/>';
+    g += '<rect class="barline" x="'+r2(barLeft)+'" y="'+r2(lineY(0)-staffT/2)+'" width="'+r2(thin)+'" height="'+r2(lineY(4)-lineY(0)+staffT)+'" fill="'+INK+'"/>';
   }
-  const vbTop = opts.rhythm ? 10 : 0;
+  // view box: keep clef, key signature, stems, flags, beams and highlight circles visible
   let vbBot = 240;
   const lowY = yS(minStep) + sp*1.35 + 4;
   if(lowY > vbBot) vbBot = Math.ceil(lowY);
-  // keep the whole clef visible, top hook and bottom curl
-  const clefBot = clefDY + CLEF_BOX.bottom + 2;
+  const clefBot = gLineY + 2.632*sp + 2;
   if(clefBot > vbBot) vbBot = Math.ceil(clefBot);
-  let vbT = vbTop;
-  const hiY = yS(maxStep) - sp*3.4 - 4; // stem tops
-  if(hiY < vbT) vbT = Math.floor(hiY);
-  const clefTop = clefDY + CLEF_BOX.top - 2;
+  N.forEach(o=>{
+    if(o.stem && !o.up){ const b = o.stemEnd + 4; if(b > vbBot) vbBot = Math.ceil(b); }
+  });
+  let vbT = opts.rhythm ? 10 : 0;
+  N.forEach(o=>{
+    if(o.stem && o.up){
+      let tY = o.stemEnd - 4;
+      if(o.type==="eighth" && !o.beamed) tY = o.stemEnd - 0.1*sp;
+      if(tY < vbT) vbT = Math.floor(tY);
+    }
+    if(o.n.hi){ const tY = o.y - sp*1.2 - 6; if(tY < vbT) vbT = Math.floor(tY); }
+  });
+  const clefTop = gLineY - 4.392*sp - 2;
   if(clefTop < vbT) vbT = Math.floor(clefTop);
-  const keyTop = keySteps.length ? yS(Math.max.apply(null,keySteps)) - sp*0.8 : 1e9;
+  const keyTop = keySteps.length ? yS(Math.max.apply(null,keySteps)) - 1.4*sp - 2 : 1e9;
   if(keyTop < vbT) vbT = Math.floor(keyTop);
   return '<svg viewBox="0 '+vbT+' '+W+' '+(vbBot - vbT)+'" xmlns="http://www.w3.org/2000/svg" data-key="'+key+'">'+g+'</svg>';
 }
+
 function valueIcon(type){
-  const c = "currentColor";
+  // answer-button note icons drawn with the same engraved glyphs as the staff
+  const c = "currentColor", k = 11, hx = 14, hy = 58;
+  const head = type==="whole" ? "noteheadWhole" : type==="half" ? "noteheadHalf" : "noteheadBlack";
+  const hw = (type==="whole" ? 1.688 : 1.18)*k;
   let s = '<svg viewBox="0 0 60 76" xmlns="http://www.w3.org/2000/svg">';
-  const open = type==="half"||type==="whole";
-  s += '<ellipse cx="26" cy="56" rx="13" ry="9" transform="rotate(-20 26 56)" fill="'+(open?'none':c)+'" stroke="'+c+'" stroke-width="'+(open?4:1)+'"/>';
-  if(type!=="whole") s += '<rect x="36.5" y="8" width="3.5" height="46" fill="'+c+'"/>';
-  if(type==="eighth") s += '<path d="M40 8 q 16 8 11 26 q 2 -14 -11 -19 z" fill="'+c+'"/>';
+  const x0 = type==="whole" ? 30 - hw/2 : hx;
+  s += '<path d="'+ENGRAVED[head]+'" transform="translate('+x0+' '+hy+') scale('+k+')" fill="'+c+'"/>';
+  if(type!=="whole"){
+    const st = 0.12*k, sx = x0 + hw - st, top = 9;
+    s += '<rect x="'+sx+'" y="'+top+'" width="'+st+'" height="'+(hy - top + 1)+'" fill="'+c+'"/>';
+    if(type==="eighth") s += '<path d="'+ENGRAVED.flag8thUp+'" transform="translate('+sx+' '+top+') scale('+k+')" fill="'+c+'"/>';
+  }
   s += '</svg>';
   return s;
 }
+
 const STAR = '<svg viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M12 1h0v0M9 8H4v0" fill="none"/><polygon points="12,1 14.5,8.5 22.5,8.5 16,13.5 18.5,21.5 12,16.8 5.5,21.5 8,13.5 1.5,8.5 9.5,8.5" fill="#f8d030" stroke="#000" stroke-width="1.2"/></svg>';
 const STAR_OFF = STAR.replace('#f8d030','#303060');
 
@@ -1003,13 +1116,29 @@ function whichOptions(q){
 }
 function markPair(paper, hi){
   const svg = paper.querySelector("svg");
-  const a = svg.querySelector('.nt[data-i="'+hi+'"] ellipse'), b = svg.querySelector('.nt[data-i="'+(hi+1)+'"] ellipse');
+  const a = svg.querySelector('.nt[data-i="'+hi+'"]'), b = svg.querySelector('.nt[data-i="'+(hi+1)+'"]');
   if(!a||!b) return;
-  const x1 = +a.getAttribute("cx"), x2 = +b.getAttribute("cx"), y = +a.getAttribute("cy");
+  // circle both eighth notes, stems and beam included, whichever way the stems point
+  const ba = a.getBBox(), bb = b.getBBox();
+  let top = Math.min(ba.y, bb.y), bot = Math.max(ba.y+ba.height, bb.y+bb.height);
+  svg.querySelectorAll('.beam').forEach(bm=>{ const r = bm.getBBox(); if(r.x < bb.x+bb.width && r.x+r.width > ba.x){ top = Math.min(top, r.y); bot = Math.max(bot, r.y+r.height); } });
+  const x1 = +a.getAttribute("data-x"), x2 = +b.getAttribute("data-x");
+  const pad = 12;
+  const cx = (x1+x2)/2, cy = (top+bot)/2;
+  const ry = (bot-top)/2 + pad + 4, rx = (x2-x1)/2 + 34;
   const c = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-  c.setAttribute("cx", (x1+x2)/2); c.setAttribute("cy", y-30); c.setAttribute("rx", (x2-x1)/2 + 34); c.setAttribute("ry", 70);
+  c.setAttribute("class", "paircircle");
+  c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("rx", rx); c.setAttribute("ry", ry);
   c.setAttribute("fill", "none"); c.setAttribute("stroke", CIRC); c.setAttribute("stroke-width", "5");
   svg.appendChild(c);
+  // make sure the circle is not cut off by the edge of the staff paper
+  const vb = svg.getAttribute("viewBox").split(" ").map(Number);
+  let vx = vb[0], vy = vb[1]; const vw = vb[2];
+  const bottom = vy + vb[3];
+  if(cy - ry - 5 < vy) vy = Math.floor(cy - ry - 5);
+  let nb = bottom;
+  if(cy + ry + 5 > nb) nb = Math.ceil(cy + ry + 5);
+  svg.setAttribute("viewBox", [vx, vy, vw, nb - vy].join(" "));
 }
 function bindChoices(){
   document.querySelectorAll("#answers .choice").forEach(b=>{
